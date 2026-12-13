@@ -1,0 +1,670 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#000000" />
+<title>高刷实验室 · 界面预览</title>
+<style>
+  :root{
+    --bg:#000000; --card:#151518; --elev:#1c1c20;
+    --hair:#2a2a2f; --txt:#f2f2f5; --sub:#8e8e93; --tert:#5c5c63;
+    --accent:#a96bf5; --accent2:#8b4de8; --bolt:#ffd60a;
+    --purple-bg:#3b2a66; --purple-fg:#c9a9ff;
+    --teal-bg:#14413c;   --teal-fg:#5fe3ce;
+    --green-bg:#1b3a22;  --green-fg:#76e08a;
+    --blue-bg:#1b3550;   --blue-fg:#5ac8fa;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    margin:0;background:radial-gradient(120% 90% at 50% 0%,#150c26 0%,#08080b 45%,#050506 100%);
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+    display:flex;align-items:center;justify-content:center;min-height:100dvh;
+    color:var(--txt);overflow:hidden;
+  }
+  .stage{display:flex;flex-direction:column;align-items:center;gap:14px;max-height:100dvh;padding:16px 0}
+  .phone{
+    position:relative;width:min(100vw - 24px,402px);height:min(100dvh - 90px,872px);
+    background:var(--bg);border-radius:42px;overflow:hidden;display:flex;flex-direction:column;
+    box-shadow:0 0 0 1px rgba(255,255,255,.09),0 0 0 9px #0b0b0d,0 40px 120px rgba(120,60,220,.28);
+  }
+  .hint{font-size:11.5px;color:#4a4a52;letter-spacing:.02em}
+  .hint b{color:#6f6f7a;font-weight:600}
+
+  /* 状态栏 */
+  .statusbar{height:46px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 22px;font-size:14px;font-weight:600}
+  .sb-right{display:flex;align-items:center;gap:6px}
+  .battery{width:23px;height:11px;border:1.1px solid rgba(255,255,255,.5);border-radius:3px;position:relative;padding:1.4px}
+  .battery::after{content:"";position:absolute;right:-3px;top:3px;width:1.6px;height:4px;background:rgba(255,255,255,.5);border-radius:0 1px 1px 0}
+  .battery i{display:block;height:100%;width:85%;background:#34c759;border-radius:1.2px}
+  .icon-sm{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+
+  /* 顶部标题 */
+  .header{height:46px;flex:none;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:600;letter-spacing:.01em}
+
+  /* 滚动区 */
+  .content{flex:1;overflow-y:auto;overflow-x:hidden;padding:2px 16px 28px;scrollbar-width:none}
+  .content::-webkit-scrollbar{display:none}
+
+  .sec-head{display:flex;align-items:center;gap:8px;margin:0 0 10px 2px;font-size:15px;font-weight:500;color:var(--sub)}
+  .sec-head svg{width:15px;height:15px;color:var(--accent);flex:none}
+  .sec-head + *{margin-bottom:0}
+
+  .card{background:var(--card);border-radius:18px;border:1px solid rgba(255,255,255,.055);overflow:hidden}
+  .divider{height:.7px;background:var(--hair);margin-left:68px}
+
+  .row{display:flex;align-items:center;gap:12px;height:68px;padding:0 16px;width:100%;background:none;border:0;color:inherit;font:inherit;text-align:left;overflow:hidden}
+  .row .label{font-size:17px;color:var(--txt);white-space:nowrap}
+  .row .spacer{flex:1}
+  .row .value{font-size:17px;color:var(--sub);white-space:nowrap;font-variant-numeric:tabular-nums}
+  .row .value.strong{color:var(--txt)}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--tert);margin-left:8px;flex:none}
+
+  .tile{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;flex:none}
+  .tile svg{width:18px;height:18px}
+  .t-purple{background:var(--purple-bg);color:var(--purple-fg)}
+  .t-teal{background:var(--teal-bg);color:var(--teal-fg)}
+  .t-green{background:var(--green-bg);color:var(--green-fg)}
+  .t-blue{background:var(--blue-bg);color:var(--blue-fg)}
+
+  /* 预设列表 */
+  .preset{display:flex;align-items:center;gap:10px;width:100%;height:82px;padding:0 16px;background:none;border:0;color:inherit;font:inherit;text-align:left;transition:background .15s}
+  .preset:active{background:rgba(255,255,255,.035)}
+  .preset .info{min-width:0;flex:1}
+  .preset .name{display:flex;align-items:center;gap:7px;font-size:17px;font-weight:600;letter-spacing:.005em}
+  .preset .name span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .preset .meta{margin-top:7px;font-size:15px;color:var(--sub);font-variant-numeric:tabular-nums}
+  .badge{font-size:9.5px;font-weight:700;color:var(--accent);background:rgba(169,107,245,.16);border-radius:99px;padding:2px 6px;flex:none}
+  .bolt{width:17px;height:17px;color:var(--bolt);flex:none}
+  .check{width:18px;height:18px;color:var(--accent);flex:none;opacity:0;transform:scale(.6);transition:.18s}
+  .preset.on .check{opacity:1;transform:scale(1)}
+
+  .footnote{margin:12px 2px 0;font-size:12.5px;line-height:1.6;color:var(--tert)}
+
+  /* 分段控件 */
+  .seg{display:flex;gap:0;padding:4px;background:var(--elev);border-radius:15px;width:174px;flex:none;max-width:100%}
+  .seg button{position:relative;flex:1;height:38px;border:0;background:none;border-radius:11px;font:inherit;font-size:17px;color:var(--sub);cursor:pointer;transition:color .18s}
+  .seg button.on{background:#e9e9eb;color:#0b0b0d;font-weight:600}
+  .seg button+.seg button{}
+  .seg button:not(.on):not(:last-child)::after{content:"";position:absolute;right:0;top:10px;bottom:10px;width:.7px;background:var(--hair)}
+
+  /* 主按钮 */
+  .apply{width:100%;height:58px;margin-top:26px;border:0;border-radius:18px;font:inherit;font-size:19px;font-weight:700;color:#fff;
+    background:linear-gradient(135deg,#b27cf8,#9a5cf0);box-shadow:0 10px 30px rgba(169,107,245,.35);cursor:pointer;
+    display:flex;align-items:center;justify-content:center;gap:10px;transition:transform .12s,opacity .2s}
+  .apply:active{transform:scale(.985)}
+  .apply[disabled]{opacity:.85}
+  .spinner{width:15px;height:15px;border-radius:50%;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;animation:spin .7s linear infinite;display:none}
+  .apply.busy .spinner{display:block}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* 底部标签栏 */
+  .tabbar{flex:none;height:calc(58px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);
+    display:flex;background:rgba(10,10,12,.86);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);
+    border-top:.7px solid var(--hair)}
+  .tab{flex:1;background:none;border:0;color:var(--tert);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:inherit;font-size:9.5px;font-weight:500;cursor:pointer;padding-top:6px}
+  .tab svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  .tab.on{color:var(--accent);font-weight:600}
+  .tab.on svg{stroke-width:1.9}
+  .tab:nth-child(6) svg{fill:currentColor;stroke:none;width:19px;height:19px}
+
+  /* 占位页 */
+  .empty{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:0 42px;text-align:center}
+  .empty .circle{width:96px;height:96px;border-radius:50%;background:var(--card);display:grid;place-items:center;color:var(--tert)}
+  .empty .circle svg{width:38px;height:38px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+  .empty h3{margin:4px 0 0;font-size:20px;font-weight:600}
+  .empty p{margin:0;font-size:13.5px;line-height:1.65;color:var(--sub)}
+  .pill{font-size:11px;font-weight:600;color:var(--accent);background:rgba(169,107,245,.15);padding:5px 10px;border-radius:99px}
+
+  /* 帧率页 */
+  .wave-card{height:220px;border-radius:22px;background:var(--card);position:relative;overflow:hidden;display:grid;place-items:center}
+  .wave-card canvas{position:absolute;inset:0;width:100%;height:100%}
+  .fps-num{position:relative;font-size:64px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1;letter-spacing:-.02em;text-shadow:0 4px 28px rgba(0,0,0,.9),0 0 70px rgba(0,0,0,.8)}
+  .fps-unit{position:relative;font-size:12px;font-weight:600;letter-spacing:.14em;color:var(--tert);margin-top:4px}
+  .fps-center{display:flex;flex-direction:column;align-items:center}
+  .stats{display:flex;gap:12px;margin-top:18px}
+  .stat{flex:1;background:var(--card);border-radius:16px;padding:14px}
+  .stat .k{font-size:11.5px;color:var(--tert);font-weight:500}
+  .stat .v{margin-top:6px;font-size:24px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1}
+  .stat .v small{font-size:11px;font-weight:500;color:var(--tert);margin-left:3px}
+
+  /* 结果面板 */
+  .backdrop{position:absolute;inset:0;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .28s;z-index:8}
+  .backdrop.show{opacity:1;pointer-events:auto}
+  .sheet{position:absolute;left:0;right:0;bottom:0;max-height:88%;z-index:9;background:var(--card);
+    display:flex;flex-direction:column;
+    border-radius:26px 26px 0 0;padding:12px 20px calc(18px + env(safe-area-inset-bottom));
+    transform:translateY(101%);transition:transform .34s cubic-bezier(.22,.9,.24,1)}
+  .sheet-body{flex:1 1 auto;min-height:0;overflow-y:auto;scrollbar-width:none;margin:0 -2px;padding:0 2px 6px;
+    -webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 16px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 16px),transparent)}
+  .sheet-body::-webkit-scrollbar{display:none}
+  .sheet h2,.grabber{flex:none}
+  .sheet.show{transform:translateY(0)}
+  .grabber{width:38px;height:5px;border-radius:99px;background:#3a3a40;margin:0 auto 18px}
+  .sheet h2{margin:0 0 16px;text-align:center;font-size:21px;font-weight:700}
+  .gauge{width:156px;height:156px;margin:0 auto;position:relative;display:grid;place-items:center}
+  .gauge svg{position:absolute;inset:0;transform:rotate(-90deg)}
+  .gauge .num{font-size:46px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1}
+  .gauge .unit{font-size:13px;color:var(--sub);margin-top:2px}
+  .gauge-wrap{display:flex;flex-direction:column;align-items:center}
+  .verdict{margin:16px 0 0;text-align:center;font-size:18px;font-weight:600}
+  .vdetail{margin:8px 4px 0;text-align:center;font-size:12.5px;line-height:1.6;color:var(--sub)}
+  .kvs{margin-top:16px;border-radius:18px;background:#101013;border:1px solid rgba(255,255,255,.045);overflow:hidden}
+  .kv{display:flex;justify-content:space-between;align-items:center;height:44px;padding:0 16px;font-size:15px;gap:10px}
+  .kv .k{color:var(--sub)}
+  .kv .v{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .kv .v.hi{color:var(--accent);font-weight:600}
+  .kv+.kv{border-top:.7px solid #232328}
+  .sheet-note{margin:14px 2px 0;font-size:11.5px;line-height:1.6;color:var(--tert)}
+  .done{width:100%;height:52px;margin-top:14px;flex:none;border:0;border-radius:17px;font:inherit;font-size:17px;font-weight:600;color:#fff;
+    background:linear-gradient(135deg,#b27cf8,#9a5cf0);cursor:pointer}
+
+  @media (max-width:460px){
+    .phone{border-radius:0;width:100vw;height:calc(100dvh - 0px);box-shadow:none}
+    .stage{gap:0;padding:0}
+    .hint{display:none}
+    body{background:#000}
+  }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="phone" id="phone">
+
+    <!-- 状态栏 -->
+    <div class="statusbar">
+      <span>5:01</span>
+      <div class="sb-right">
+        <svg class="icon-sm" viewBox="0 0 24 24"><path d="M2 18h2v-4H2zM7 18h2V9H7zM12 18h2V6h-2zM17 18h2V3h-2z" fill="currentColor" stroke="none"/></svg>
+        <svg class="icon-sm" viewBox="0 0 24 24"><path d="M2.5 8.5a14 14 0 0 1 19 0M6 12a9 9 0 0 1 12 0M9.5 15.5a4.4 4.4 0 0 1 5 0"/><circle cx="12" cy="19" r="1.1" fill="currentColor" stroke="none"/></svg>
+        <div class="battery"><i></i></div>
+      </div>
+    </div>
+
+    <!-- 标题 -->
+    <div class="header" id="header">分辨率</div>
+
+    <!-- 内容 -->
+    <div class="content" id="content"></div>
+
+    <!-- 标签栏 -->
+    <nav class="tabbar" id="tabbar"></nav>
+
+    <!-- 结果面板 -->
+    <div class="backdrop" id="backdrop"></div>
+    <div class="sheet" id="sheet">
+      <div class="grabber"></div>
+      <h2>刷新率测量结果</h2>
+      <div class="sheet-body" id="sheetBody">
+        <div class="gauge-wrap">
+          <div class="gauge">
+            <svg viewBox="0 0 156 156">
+              <circle cx="78" cy="78" r="66" fill="none" stroke="#1c1c20" stroke-width="12"/>
+              <circle id="gaugeArc" cx="78" cy="78" r="66" fill="none" stroke="#30d158" stroke-width="12"
+                      stroke-linecap="round" stroke-dasharray="415" stroke-dashoffset="415"/>
+            </svg>
+            <div class="fps-center">
+              <div class="num" id="gaugeNum">0</div>
+              <div class="unit">fps</div>
+            </div>
+          </div>
+        </div>
+        <div class="verdict" id="verdict">—</div>
+        <div class="vdetail" id="vdetail"></div>
+        <div class="kvs" id="kvs"></div>
+        <div class="sheet-note">全局强制 120Hz 需要改写系统显示配置（私有 API / SpringBoard），只有越狱或内核漏洞环境才做得到。本次测量没有对系统做任何写入。</div>
+      </div>
+      <button class="done" id="doneBtn">完成</button>
+    </div>
+  </div>
+  <div class="hint">界面预览 · 帧率由 <b>requestAnimationFrame</b> 实时实测，非模拟</div>
+</div>
+
+<script>
+/* ---------------- 图标 ---------------- */
+const I = {
+  info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11.2v5"/><circle cx="12" cy="7.9" r="1" fill="currentColor" stroke="none"/></svg>',
+  display: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2.6" y="3.6" width="18.8" height="13" rx="2.2"/><path d="M9 20.4h6M12 16.8v3.6"/></svg>',
+  gauge: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M3.8 16.6a9 9 0 1 1 16.4 0"/><path d="M12 16.6l3.8-4.6"/><circle cx="12" cy="16.8" r="1.3" fill="currentColor" stroke="none"/></svg>',
+  drive: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2.4" y="6.8" width="19.2" height="10.4" rx="2.4"/><path d="M2.4 12h19.2"/><circle cx="6.6" cy="14.6" r="1" fill="currentColor" stroke="none"/></svg>',
+  cpu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="6" y="6" width="12" height="12" rx="2.2"/><rect x="9.6" y="9.6" width="4.8" height="4.8" rx="1"/><path d="M9.4 3v3M14.6 3v3M9.4 18v3M14.6 18v3M3 9.4h3M3 14.6h3M18 9.4h3M18 14.6h3"/></svg>',
+  wave: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h2.6l2-6 3 12 2.8-9 1.8 3H22"/></svg>',
+  bolt: '<svg class="bolt" viewBox="0 0 24 24"><path d="M13.4 2.2 4.6 13.6h5.6L9.2 21.8l8.9-11.5h-5.7l1-8.1z" fill="currentColor"/></svg>',
+  check: '<svg class="check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.2"/><path d="M7.8 12.3l2.9 2.9 5.6-6"/></svg>',
+  sparkle: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 3.2l1.9 5 5 1.9-5 1.9-1.9 5-1.9-5-5-1.9 5-1.9z"/><path d="M18.6 3v3M17.1 4.5h3" stroke-linecap="round"/></svg>',
+  server: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="3.2" y="4" width="17.6" height="6.2" rx="2"/><rect x="3.2" y="13.8" width="17.6" height="6.2" rx="2"/><circle cx="7" cy="7.1" r=".9" fill="currentColor" stroke="none"/><circle cx="7" cy="16.9" r=".9" fill="currentColor" stroke="none"/></svg>',
+  tool: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a3.6 3.6 0 0 1 4.8-3.4l-2.2 2.2 1.6 1.6 2.2-2.2a3.6 3.6 0 0 1-4.6 4.7l-6.4 6.4a2.1 2.1 0 1 1-3-3l6.4-6.4z"/><path d="M5 19l2-2"/></svg>',
+  gear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="3.1"/><path d="M12 2.6v3M12 18.4v3M2.6 12h3M18.4 12h3M5.4 5.4l2.1 2.1M16.5 16.5l2.1 2.1M18.6 5.4l-2.1 2.1M7.5 16.5l-2.1 2.1"/></svg>',
+  trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.6 6.6h16.8M9.2 6.6V4.4h5.6v2.2M5.6 6.6l1 12.6h10.8l1-12.6"/><path d="M10 10.6v5M14 10.6v5"/></svg>',
+  speed: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.4l7.4 4.3v8.6L12 20.6 4.6 16.3V7.7z"/><path d="M12 12v-4.2M12 12l3.6 2.4"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/></svg>'
+};
+
+/* ---------------- 数据 ---------------- */
+const PRESETS = [
+  {id:'8plus', name:'iPhone 8 Plus',                  w:1242, h:2208, hz:60},
+  {id:'xsmax', name:'iPhone Xs Max / 11 Pro Max',     w:1242, h:2688, hz:60},
+  {id:'mini',  name:'iPhone 12/13 mini',              w:1080, h:2340, hz:60},
+  {id:'12_13', name:'iPhone 12/13/14 / 13 Pro',       w:1170, h:2532, hz:60},
+  {id:'13pm',  name:'iPhone 13 Pro Max / 14 Plus',    w:1284, h:2778, hz:120},
+  {id:'14pro', name:'iPhone 14 Pro / 15 / 16 Pro',    w:1179, h:2556, hz:120},
+  {id:'15pm',  name:'iPhone 14/15 Pro Max / 16 Plus', w:1290, h:2796, hz:120},
+  {id:'16pm',  name:'iPhone 16 Pro Max',              w:1320, h:2868, hz:120}
+];
+
+const TABS = [
+  {id:'beautify', label:'美化',   icon:I.sparkle},
+  {id:'display',  label:'显示',   icon:I.display},
+  {id:'daemon',   label:'守护进程', icon:I.server},
+  {id:'toolbox',  label:'工具箱', icon:I.tool},
+  {id:'settings', label:'设置',   icon:I.gear},
+  {id:'speed',    label:'极速',   icon:I.bolt},
+  {id:'clean',    label:'清理',   icon:I.trash}
+];
+
+const EMPTY_TEXT = {
+  beautify:'全局字体、图标与主题替换需要写入系统目录与 SpringBoard 配置，沙盒 App 没有这个权限。',
+  daemon:'管理守护进程需要 root 与 launchd 访问权限，只有越狱环境或 rootless 插件才能做到。',
+  speed:'改写系统动画时长与调度参数属于私有 API 调用，普通 App 无法生效。',
+  clean:'这里只能清理本 App 自己的缓存目录。系统级缓存与日志位于其他 App 的沙盒中，无权访问。'
+};
+
+const state = {
+  tab:'display',
+  rate:120,
+  presetId:null,
+  screenMax:60,
+  phoneW:0, phoneH:0,
+  busy:false
+};
+
+/* ---------------- 工具 ---------------- */
+const fmt = n => n.toLocaleString('en-US');
+const $ = id => document.getElementById(id);
+
+function detectScreen(){
+  const dpr = window.devicePixelRatio || 1;
+  const w = Math.max(window.screen.width || 0, window.innerWidth || 0);
+  const h = Math.max(window.screen.height || 0, window.innerHeight || 0);
+  state.phoneW = Math.round(w * dpr);
+  state.phoneH = Math.round(h * dpr);
+  const hit = PRESETS.find(p => Math.abs(p.w - state.phoneW) < 40 && Math.abs(p.h - state.phoneH) < 60);
+  state.presetId = hit ? hit.id : '16pm';
+  state.currentPresetMatch = hit ? hit.id : null;
+}
+
+function currentPreset(){
+  return PRESETS.find(p => p.id === state.presetId) || PRESETS[7];
+}
+
+/* 真实帧率测量：requestAnimationFrame */
+function measure(ms){
+  return new Promise(resolve => {
+    let frames = 0;
+    let start = 0;
+    let worst = 0;
+    let prev = 0;
+    function loop(t){
+      if (!start) { start = t; prev = t; requestAnimationFrame(loop); return; }
+      frames++;
+      const dt = t - prev;
+      prev = t;
+      if (frames > 2) worst = Math.max(worst, dt);
+      if (t - start < ms) {
+        requestAnimationFrame(loop);
+      } else {
+        const seconds = (t - start) / 1000;
+        resolve({ fps: frames / seconds, worst });
+      }
+    }
+    requestAnimationFrame(loop);
+  });
+}
+
+const snapRate = fps => [60,90,120].reduce((a,b) => Math.abs(b-fps) < Math.abs(a-fps) ? b : a, 60);
+
+/* ---------------- 视图 ---------------- */
+function renderTabbar(){
+  $('tabbar').innerHTML = TABS.map(t => `
+    <button class="tab ${t.id === state.tab ? 'on' : ''}" data-tab="${t.id}">
+      ${t.icon}<span>${t.label}</span>
+    </button>`).join('');
+  $('tabbar').querySelectorAll('.tab').forEach(btn => {
+    btn.onclick = () => { state.tab = btn.dataset.tab; render(); };
+  });
+}
+
+function renderDisplay(){
+  const p = currentPreset();
+  const maxHz = state.screenMax;
+
+  const rows = PRESETS.map(preset => {
+    const isCurrent = preset.id === state.currentPresetMatch;
+    const isOn = preset.id === state.presetId;
+    return `
+      <button class="preset ${isOn ? 'on' : ''}" data-preset="${preset.id}">
+        <div class="info">
+          <div class="name">
+            <span>${preset.name}</span>
+            ${isCurrent ? '<em class="badge">本机</em>' : ''}
+          </div>
+          <div class="meta">${fmt(preset.w)} × ${fmt(preset.h)} · ${preset.hz}Hz</div>
+        </div>
+        ${preset.hz >= 120 ? I.bolt : ''}
+        ${I.check}
+      </button>`;
+  }).join('<div class="divider" style="margin-left:16px"></div>');
+
+  $('content').innerHTML = `
+    <div class="sec-head">${I.info}状态</div>
+    <div class="card">
+      <div class="row">
+        <div class="tile t-purple">${I.display}</div>
+        <div class="label">当前画布</div>
+        <div class="spacer"></div>
+        <div class="value strong">${fmt(state.phoneW)} × ${fmt(state.phoneH)}</div>
+      </div>
+      <div class="divider"></div>
+      <div class="row">
+        <div class="tile t-teal">${I.gauge}</div>
+        <div class="label">刷新率上限</div>
+        <div class="spacer"></div>
+        <div class="value strong">${maxHz} Hz</div>
+      </div>
+      <div class="divider"></div>
+      <button class="row" id="backupRow">
+        <div class="tile t-green">${I.drive}</div>
+        <div class="label">原始配置备份</div>
+        <div class="spacer"></div>
+        <div class="value">尚未备份</div>
+        <div class="dot"></div>
+      </button>
+    </div>
+
+    <div class="sec-head" style="margin-top:34px">${I.cpu}整机预设</div>
+    <div class="card">${rows}</div>
+    <div class="footnote">预设用于对齐目标画布并校准测速。系统画布与全局刷新率的写入需要私有 API，沙盒内不会生效，也不会损坏设备。</div>
+
+    <div class="sec-head" style="margin-top:30px">${I.wave}刷新率</div>
+    <div class="card">
+      <div class="row">
+        <div class="tile t-blue">${I.speed}</div>
+        <div class="label">刷新率</div>
+        <div class="spacer"></div>
+        <div class="seg" id="seg">
+          ${[60,90,120].map(v => `<button data-rate="${v}" class="${v===state.rate?'on':''}">${v}</button>`).join('')}
+        </div>
+      </div>
+    </div>
+
+    <button class="apply" id="applyBtn"><span class="spinner"></span><span id="applyLabel">应用刷新率</span></button>
+    <div class="footnote" style="font-size:11.5px">测量时长 2 秒，取平均帧率。结果只反映本页的渲染管线，不代表系统全局状态。</div>
+  `;
+
+  $('content').querySelectorAll('[data-preset]').forEach(btn => {
+    btn.onclick = () => {
+      state.presetId = btn.dataset.preset;
+      render();
+      if (navigator.vibrate) navigator.vibrate(8);
+    };
+  });
+
+  $('seg').querySelectorAll('button').forEach(btn => {
+    btn.onclick = () => { state.rate = +btn.dataset.rate; render(); };
+  });
+
+  $('backupRow').onclick = () => showSheet(buildBackupSheet());
+
+  $('applyBtn').onclick = () => runMeasure();
+}
+
+function renderFPS(){
+  $('content').innerHTML = `
+    <div class="wave-card">
+      <canvas id="wave"></canvas>
+      <div class="fps-center">
+        <div class="fps-num" id="fpsNum">0</div>
+        <div class="fps-unit">FPS</div>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="k">屏幕上限</div><div class="v" style="color:var(--bolt)">${state.screenMax}<small>Hz</small></div></div>
+      <div class="stat"><div class="k">实测档位</div><div class="v" id="rateNow" style="color:var(--accent)">—</div></div>
+      <div class="stat"><div class="k">最差帧</div><div class="v" id="worstNow">—</div></div>
+    </div>
+    <div class="sec-head" style="margin-top:26px">${I.gauge}目标档位</div>
+    <div class="card">
+      <div class="row">
+        <div class="tile t-blue">${I.bolt}</div>
+        <div class="label">请求帧率</div>
+        <div class="spacer"></div>
+        <div class="seg" id="seg2">${[60,90,120].map(v => `<button data-rate="${v}" class="${v===state.rate?'on':''}">${v}</button>`).join('')}</div>
+      </div>
+    </div>
+    <div class="footnote">波形由 requestAnimationFrame 逐帧驱动。只有 60fps 时波形会明显发涩；120fps 下顺滑度翻倍。</div>
+  `;
+  $('seg2').querySelectorAll('button').forEach(btn => {
+    btn.onclick = () => { state.rate = +btn.dataset.rate; renderFPS(); };
+  });
+  startWave();
+}
+
+function renderEmpty(tab){
+  $('content').innerHTML = `
+    <div class="empty">
+      <div class="circle">${TABS.find(t=>t.id===tab).icon}</div>
+      <h3>${TABS.find(t=>t.id===tab).label}</h3>
+      <p>${EMPTY_TEXT[tab]}</p>
+      <div class="pill">需要系统级权限</div>
+    </div>`;
+}
+
+function renderSettings(){
+  const p = currentPreset();
+  $('content').innerHTML = `
+    <div class="sec-head">${I.speed}设备</div>
+    <div class="card">
+      ${kvRow('屏幕分辨率', `${fmt(state.phoneW)} × ${fmt(state.phoneH)}`)}
+      ${kvRow('像素比', `${(window.devicePixelRatio||1).toFixed(2)}×`)}
+      ${kvRow('刷新率上限', `${state.screenMax} Hz`)}
+      ${kvRow('ProMotion', state.screenMax > 60 ? '支持' : '不支持')}
+      ${kvRow('匹配预设', p.name)}
+    </div>
+    <div class="sec-head" style="margin-top:24px">${I.info}能力边界</div>
+    <div class="card" style="padding:16px">
+      <p class="footnote" style="margin:0 0 10px">可以：读取屏幕上限、以最高 120fps 渲染并实测真实帧率。</p>
+      <p class="footnote" style="margin:0 0 10px">不能：改写系统分辨率、锁定全局 120Hz、修改 SpringBoard 配置。</p>
+      <p class="footnote" style="margin:0">原因：系统显示配置的写入接口只在越狱或内核漏洞环境下可用。</p>
+    </div>`;
+}
+
+const kvRow = (k,v) => `<div class="kv"><span class="k">${k}</span><span class="v">${v}</span></div>`;
+
+function render(){
+  $('header').textContent = state.tab === 'display' ? '分辨率' : (TABS.find(t=>t.id===state.tab)||{}).label;
+  renderTabbar();
+  if (state.tab === 'display') renderDisplay();
+  else if (state.tab === 'toolbox') renderFPS();
+  else if (state.tab === 'settings') renderSettings();
+  else renderEmpty(state.tab);
+  $('content').scrollTop = 0;
+}
+
+/* ---------------- 帧率波形 ---------------- */
+let waveRAF = 0;
+function startWave(){
+  cancelAnimationFrame(waveRAF);
+  const canvas = $('wave');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  let frames = 0, start = performance.now(), prev = start, worst = 0;
+
+  function resize(){
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = canvas.clientWidth * dpr;
+    canvas.height = canvas.clientHeight * dpr;
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+  }
+  resize();
+
+  function draw(t){
+    frames++;
+    const dt = t - prev; prev = t;
+    if (frames > 3) worst = Math.max(worst, dt);
+    const elapsed = (t - start) / 1000;
+    if (elapsed > 0.4) {
+      const fps = frames / elapsed;
+      $('fpsNum').textContent = Math.round(fps);
+      $('rateNow').innerHTML = `${snapRate(fps)}<small>Hz</small>`;
+      $('worstNow').innerHTML = `${worst.toFixed(1)}<small>ms</small>`;
+      frames = 0; start = t; worst = 0;
+    }
+
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    ctx.clearRect(0,0,w,h);
+    const mid = h/2, amp = h*0.26;
+    const phaseT = t / 1000;
+    const grad = ctx.createLinearGradient(0,0,w,0);
+    grad.addColorStop(0,'rgba(169,107,245,.15)');
+    grad.addColorStop(.5,'#a96bf5');
+    grad.addColorStop(1,'#5ac8fa');
+
+    for (const pass of [0,1]) {
+      ctx.beginPath();
+      for (let x=0; x<=w; x+=1) {
+        const env = .55 + .45*Math.sin(phaseT*1.3);
+        const y = mid + Math.sin((x/w)*Math.PI*4 + phaseT*5) * amp * env;
+        x === 0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y);
+      }
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = pass === 0 ? 9 : 3;
+      ctx.lineCap = 'round';
+      ctx.shadowBlur = pass === 0 ? 22 : 0;
+      ctx.shadowColor = 'rgba(169,107,245,.75)';
+      ctx.stroke();
+    }
+    waveRAF = requestAnimationFrame(draw);
+  }
+  waveRAF = requestAnimationFrame(draw);
+}
+
+/* ---------------- 测量与结果面板 ---------------- */
+async function runMeasure(){
+  if (state.busy) return;
+  state.busy = true;
+  const btn = $('applyBtn'), label = $('applyLabel');
+  if (btn) { btn.classList.add('busy'); btn.disabled = true; }
+  if (label) label.textContent = '测量中…';
+
+  const res = await measure(2000);
+
+  if (btn) { btn.classList.remove('busy'); btn.disabled = false; }
+  if (label) label.textContent = '应用刷新率';
+  state.busy = false;
+
+  showResult(res.fps, res.worst * 1000);
+}
+
+function showResult(fps, worstMS){
+  const p = currentPreset();
+  const req = state.rate;
+  const max = state.screenMax;
+  const achieved = fps >= req - 6;
+  const hwLimited = max <= 60;
+  const color = hwLimited ? '#ff9f0a' : (achieved ? '#30d158' : '#ff9f0a');
+
+  const title = hwLimited ? `屏幕硬件只有 ${max}Hz` : (achieved ? `已跑满 ${req}Hz` : `未达到 ${req}Hz`);
+  const detail = hwLimited
+    ? `这块屏幕的物理上限是 ${max}Hz。刷新率由面板和显示驱动决定，任何软件都无法把它变成 120Hz。`
+    : achieved
+      ? `渲染稳定在 ${Math.round(fps)}fps。ProMotion 面板在画面静止时会自动降到 10–24Hz 省电，画面一动就回到高刷，这不是掉帧。`
+      : `系统只放行了约 ${Math.round(fps)}fps。请确认页面以最高帧率渲染，并关闭省电模式后再测。`;
+
+  $('verdict').textContent = title;
+  $('verdict').style.color = color;
+  $('vdetail').textContent = detail;
+
+  $('kvs').innerHTML = [
+    ['目标机型', p.name, false],
+    ['目标画布', `${fmt(p.w)} × ${fmt(p.h)}`, false],
+    ['请求档位', `${req} Hz`, false],
+    ['屏幕上限', `${max} Hz`, false],
+    ['实测平均', `${Math.round(fps)} fps`, true],
+    ['最差帧间隔', `${worstMS.toFixed(1)} ms`, false]
+  ].map(([k,v,hi]) => `<div class="kv"><span class="k">${k}</span><span class="v ${hi?'hi':''}">${v}</span></div>`).join('');
+
+  const arc = $('gaugeArc');
+  arc.setAttribute('stroke', color);
+  const C = 2 * Math.PI * 66;
+  arc.style.transition = 'none';
+  arc.setAttribute('stroke-dasharray', C);
+  arc.setAttribute('stroke-dashoffset', C);
+
+  $('backdrop').classList.add('show');
+  $('sheet').classList.add('show');
+
+  $('gaugeNum').textContent = Math.round(fps);
+  requestAnimationFrame(() => {
+    arc.style.transition = 'stroke-dashoffset .9s cubic-bezier(.22,.9,.24,1)';
+    arc.setAttribute('stroke-dashoffset', C * (1 - Math.min(fps / Math.max(req,1), 1)));
+  });
+}
+
+function buildBackupSheet(){
+  return {
+    title:'原始配置备份',
+    body:[
+      '真正的分辨率 / 刷新率改写工具，会先把系统显示配置写进 /var/mobile 并生成回滚脚本，再调用私有接口。',
+      '沙盒 App 既写不了系统目录，也拿不到 SpringBoard 的配置。这里的“记录”只保存当前画布尺寸，用于对齐参考。'
+    ],
+    action:'记录当前画布'
+  };
+}
+
+function showSheet(cfg){
+  $('verdict').textContent = cfg.title;
+  $('verdict').style.color = 'var(--txt)';
+  $('vdetail').textContent = cfg.body.join('\n\n');
+  $('vdetail').style.whiteSpace = 'pre-line';
+  $('vdetail').style.textAlign = 'left';
+  $('kvs').innerHTML = '';
+  $('sheet').querySelector('.gauge-wrap').style.display = 'none';
+  $('gaugeArc').setAttribute('stroke-dashoffset', 415);
+  $('doneBtn').textContent = cfg.action;
+  $('doneBtn').onclick = closeSheet;
+  $('backdrop').classList.add('show');
+  $('sheet').classList.add('show');
+}
+
+function closeSheet(){
+  $('backdrop').classList.remove('show');
+  $('sheet').classList.remove('show');
+  setTimeout(() => {
+    $('sheetBody').scrollTop = 0;
+    $('sheet').querySelector('.gauge-wrap').style.display = '';
+    $('doneBtn').textContent = '完成';
+    $('doneBtn').onclick = closeSheet;
+    $('vdetail').style.whiteSpace = 'normal';
+    $('vdetail').style.textAlign = 'center';
+  }, 340);
+}
+
+$('backdrop').onclick = closeSheet;
+$('doneBtn').onclick = closeSheet;
+
+/* ---------------- 启动 ---------------- */
+(async function boot(){
+  detectScreen();
+  render();
+  const base = await measure(700);
+  state.screenMax = snapRate(base.fps);
+  if (state.tab === 'toolbox') { render(); }
+  else { render(); }
+})();
+</script>
+</body>
+</html>
+
+
+
+
