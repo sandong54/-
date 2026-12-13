@@ -1,0 +1,14 @@
+name: Build IPA
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen && xcodegen generate
+      - run: xcodebuild -project ProMotionLab.xcodeproj -scheme ProMotionLab -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+      - run: mkdir -p Payload && cp -R build/Build/Products/Release-iphoneos/ProMotionLab.app Payload/ && zip -qry ProMotionLab-unsigned.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ProMotionLab-unsigned-ipa
+          path: ProMotionLab-unsigned.ipa
